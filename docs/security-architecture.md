@@ -1,50 +1,57 @@
 # Cybersecurity and Data Security Architecture
 
+**Version**: Enhanced (educational framework)
+
 ## 1. Threat Model
 
-- Compromised API keys → Unauthorized trading or withdrawal
-- Man-in-the-middle on data feeds
-- Insider or supply-chain attacks on dependencies
-- Data exfiltration of portfolio or strategy logic
-- Denial-of-service against market data or execution endpoints
+| Threat | Impact | Likelihood | Mitigation |
+|--------|--------|------------|------------|
+| Compromised API keys | Unauthorized trading / withdrawal | Medium | No-withdrawal keys, IP allowlist, rotation, vault |
+| MITM on data feeds | Bad signals / bad execution | Low-Medium | TLS 1.3+, certificate pinning, multi-source validation |
+| Supply-chain / dependency attack | Code execution, secret theft | Medium | Lockfiles, Dependabot, SCA scanning |
+| Data exfiltration | Strategy / portfolio leakage | Medium | Encryption at rest, least privilege, audit logs |
+| DoS / rate-limit exhaustion | Missed opportunities or stuck positions | Medium | Circuit breakers, local caching, multiple endpoints |
+| Smart-contract exploit (DeFi) | Loss of deposited capital | Medium-High | Audited contracts only, position limits, monitoring |
+| Insider / config error | Accidental large order | Low | Dual-control stubs, position size gates, kill switches |
 
 ## 2. Defense in Depth
 
-### API Key Hygiene
-- **Never** grant withdrawal permissions to trading keys
-- Use IP allow-listing where supported
-- Rotate keys regularly (e.g., every 30–90 days)
-- Store keys in environment variables or a secrets manager (HashiCorp Vault, AWS Secrets Manager, etc.)
-- Prefer sub-accounts with limited capital
+### Secrets & Key Management
+- **Zero hard-coded secrets**. Use environment variables + secrets manager (HashiCorp Vault, AWS Secrets Manager, 1Password CLI, etc.).
+- Trading keys: **trade-only, no withdrawal**, IP-restricted where possible.
+- Prefer exchange sub-accounts with limited capital.
+- Key rotation schedule: 30–90 days or on suspicion.
+- Fernet / AES-256-GCM for any local secret storage.
 
-### Network Security
-- Run trading components in isolated networks / VPCs
-- Use TLS 1.3+ for all external connections
-- Prefer WebSocket with authentication over polling when possible
-- Rate-limit and circuit-break external calls
+### Network & Transport
+- All external calls over TLS 1.3+.
+- Prefer authenticated WebSockets over polling.
+- Rate limiting + exponential backoff + circuit breakers.
+- Isolated network segment / VPC for trading components.
 
-### Data Security
-- Encrypt sensitive data at rest (portfolio state, keys)
-- Validate and sanitize all external data (prices, news)
-- Maintain an immutable audit log of signals, risk decisions, and actions
-- Minimize PII; anonymize where possible
+### Data Integrity & Privacy
+- Validate every external price / volume / news item (range checks, multi-source confirmation).
+- Immutable, HMAC-signed audit log of every signal, risk decision, and simulated action.
+- Encrypt portfolio state and configuration at rest.
+- Minimize retention of raw personal data.
 
 ### Application Security
-- Dependency scanning (Dependabot, Snyk, etc.)
-- Principle of least privilege for service accounts
-- Input validation on all strategy parameters
-- Kill switches that can flatten positions and halt the system independently of strategy logic
+- Principle of least privilege for any service accounts.
+- Input validation and type checking on all strategy parameters.
+- Dependency scanning in CI (Dependabot / Snyk / pip-audit).
+- Sandboxed strategy execution (timeouts, resource limits).
+- Multiple independent kill switches (local file flag, API endpoint, drawdown threshold).
 
-## 3. Monitoring & Response
+## 3. Monitoring & Incident Response
 
-- Real-time alerts on anomalous API usage, large order attempts, or drawdown thresholds
-- Separate monitoring plane that can trigger kill switches
-- Incident response runbook for key compromise or exchange outage
+- Real-time alerts: anomalous API usage, large proposed notional, drawdown thresholds, feed staleness.
+- Separate monitoring plane that can independently trigger kill switches.
+- Runbook: key compromise → revoke + rotate; exchange outage → flatten / pause; feed anomaly → pause signals.
 
-## 4. Compliance Considerations
+## 4. Compliance Notes
 
-Depending on jurisdiction, automated systems may require additional controls around record-keeping, market manipulation prevention, and customer asset segregation. Consult legal counsel.
+Automated systems may be subject to record-keeping, market-manipulation, and customer-asset rules depending on jurisdiction. This framework is educational only — consult legal counsel before any live use.
 
 ---
 
-This architecture prioritizes **capital preservation** and **operational resilience** over maximum returns.
+**Priority**: Capital preservation and operational resilience over maximum returns.

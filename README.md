@@ -4,27 +4,27 @@
 
 This repository provides a modular architecture for building **automated cryptocurrency trading information systems**. It focuses on:
 
-- Information collection and signal generation
-- Cybersecurity and data security architecture
+- Information collection and signal generation (technical + multi-factor)
+- Cybersecurity and data security architecture (zero-trust principles)
 - Risk-managed strategy outlines per asset class
-- Paper-trading / simulation-ready components
+- Paper-trading / simulation-ready components with mandatory RiskGate
 
 ## Architecture Overview
 
 ```
-┌───────────────┐    ┌───────────────┐    ┌───────────────┐
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
 │   Data Layer    │──▶│  Signal Layer  │──▶│   Risk Gate     │
 │ (Market, On-   │    │ (Technical,  │    │ (Limits,      │
 │ chain, News)   │    │ Sentiment,   │    │ Sizing, Kill   │
 │                 │    │ ML)          │    │ Switch)       │
-└───────────────┘    └───────────────┘    └───────────────┘
+└──────────────┘    └──────────────┘    └──────────────┘
                                                      │
                                                      ▼
-                                            ┌───────────────┐
+                                            ┌──────────────┐
                                             │  Execution    │
                                             │ (Paper /     │
                                             │  Simulated)  │
-                                            └───────────────┘
+                                            └──────────────┘
 ```
 
 ### Core Principles
@@ -33,6 +33,7 @@ This repository provides a modular architecture for building **automated cryptoc
 3. **Least privilege**: API keys (if used) have trade-only, no withdrawal permissions.
 4. **Auditability**: Every decision is logged.
 5. **Kill switches** at multiple levels.
+6. **Zero-trust** for secrets, data feeds, and strategy outputs.
 
 ## Asset Class Strategies
 
@@ -49,8 +50,8 @@ Detailed strategy outlines are in `docs/strategies/`.
 ## Security & Data Architecture
 
 See `docs/security-architecture.md` for:
-- API key management
-- Secrets handling
+- Threat model
+- API key management & secrets
 - Network security
 - Data integrity and privacy
 - Monitoring and incident response
@@ -63,9 +64,10 @@ cd automated-crypto-trading-architecture
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+PYTHONPATH=src python -m main
 ```
 
-**Disclaimer**: This is an educational project. Cryptocurrency trading involves substantial risk of loss. Past performance is not indicative of future results. Always do your own research and consider consulting a financial advisor.
+**Disclaimer**: This is an educational project. Cryptocurrency trading involves substantial risk of loss. Past performance is not indicative of future results. Always do your own research and consider consulting a financial advisor. No live order execution is implemented.
 
 ## License
 MIT

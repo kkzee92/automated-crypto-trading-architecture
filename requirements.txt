@@ -4,4 +4,7 @@ pandas>=2.0.0
 numpy>=1.24.0
 python-dotenv>=1.0.0
 websockets>=12.0
-# Optional: ta-lib, scikit-learn, etc. for advanced signals
+# Optional for advanced signals:
+# ta-lib
+# scikit-learn
+# cryptography   # for local vault examples
